@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一月家庭午餐食谱</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    background: linear-gradient(135deg, #e8f4f8 0%, #fef9f0 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    color: #c0392b;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+
+  header p {
+    color: #666;
+    margin-top: 6px;
+    font-size: 0.95rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #444;
+  }
+
+  .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-baby   { background: #f39c12; }
+  .dot-child  { background: #27ae60; }
+  .dot-elder  { background: #8e44ad; }
+  .dot-adult  { background: #2980b9; }
+  .dot-all    { background: #c0392b; }
+
+  /* Today highlight */
+  .today-banner {
+    background: #c0392b;
+    color: white;
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+  }
+
+  /* Calendar grid */
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .day-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .day-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  }
+
+  .day-card.is-today {
+    border-color: #c0392b;
+    box-shadow: 0 4px 20px rgba(192,57,43,0.25);
+  }
+
+  .day-header {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: white;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-card.is-today .day-header {
+    background: linear-gradient(135deg, #922b21, #c0392b);
+  }
+
+  .day-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  .day-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  .today-tag {
+    background: #f39c12;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .meal-body {
+    padding: 14px 16px;
+  }
+
+  .meal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #f0f0f0;
+  }
+
+  .meal-row:last-child { border-bottom: none; }
+
+  .meal-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .meal-content { flex: 1; }
+
+  .meal-title {
+    font-weight: bold;
+    color: #333;
+    font-size: 0.9rem;
+  }
+
+  .meal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+    color: white;
+  }
+
+  .tag-baby   { background: #f39c12; }
+  .tag-child  { background: #27ae60; }
+  .tag-elder  { background: #8e44ad; }
+  .tag-adult  { background: #2980b9; }
+  .tag-all    { background: #c0392b; }
+
+  .tip {
+    font-size: 0.72rem;
+    color: #888;
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  @media (max-width: 400px) {
+    .calendar { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍱 一月家庭午餐食谱</h1>
+  <p>为 3岁宝宝 · 11岁小学生 · 老人 · 中年人 精心搭配</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-baby"></div> 3岁宝宝特别注意</div>
+  <div class="legend-item"><div class="dot dot-child"></div> 小学生偏好</div>
+  <div class="legend-item"><div class="dot dot-elder"></div> 老人适宜</div>
+  <div class="legend-item"><div class="dot dot-adult"></div> 中年人营养</div>
+  <div class="legend-item"><div class="dot dot-all"></div> 全家共享</div>
+</div>
+
+<div class="today-banner" id="todayBanner">📅 加载中...</div>
+
+<div class="calendar" id="calendar"></div>
+
+<script>
+const MENU = [
+  { // 1
+    main: "番茄蛋花汤 + 软米饭 + 清炒菠菜",
+    tips: [
+      { tag: "baby",  text: "宝宝：米饭打成软烂粥，蛋花汤去油" },
+      { tag: "elder", text: "老人：菠菜切碎，软烂易嚼" },
+      { tag: "child", text: "小学生：可加番茄酱提味" },
+      { tag: "adult", text: "中年：加少许黑胡椒，控盐" },
+    ]
+  },
+  { // 2
+    main: "清蒸鱼 + 白米饭 + 胡萝卜炒肉",
+    tips: [
+      { tag: "baby",  text: "宝宝：鱼去刺碾碎，与粥拌食" },
+      { tag: "elder", text: "老人：蒸鱼蘸少许蒸鱼豉油" },
+      { tag: "child", text: "小学生：胡萝卜炒肉补充维生素A" },
+      { tag: "adult", text: "中年：清蒸减少油脂摄入" },
+    ]
+  },
+  { // 3
+    main: "冬瓜排骨汤 + 米饭 + 炒西兰花",
+    tips: [
+      { tag: "all",   text: "全家：排骨汤去浮油，清淡滋补" },
+      { tag: "baby",  text: "宝宝：冬瓜排骨捣碎拌饭" },
+      { tag: "elder", text: "老人：西兰花焯软，排骨汤暖胃" },
+    ]
+  },
+  { // 4
+    main: "豆腐肉末 + 南瓜粥 + 凉拌黄瓜",
+    tips: [
+      { tag: "baby",  text: "宝宝：南瓜粥加豆腐泥，补钙" },
+      { tag: "elder", text: "老人：豆腐软嫩，好消化" },
+      { tag: "child", text: "小学生：加少许辣椒油提味" },
+      { tag: "adult", text: "中年：豆腐补蛋白，低卡健康" },
+    ]
+  },
+  { // 5
+    main: "鸡肉蘑菇炖 + 玉米面馒头 + 拌菠菜",
+    tips: [
+      { tag: "all",   text: "全家：鸡肉去皮，汤清淡鲜美" },
+      { tag: "baby",  text: "宝宝：鸡肉撕碎，蘑菇去掉不给" },
+      { tag: "elder", text: "老人：玉米馒头助消化，控血糖" },
+    ]
+  },
+  { // 6
+    main: "牛肉萝卜汤 + 米饭 + 清炒油菜",
+    tips: [
+      { tag: "baby",  text: "宝宝：牛肉炖极烂，萝卜泥拌粥" },
+      { tag: "elder", text: "老人：萝卜利气消食，汤暖脾胃" },
+      { tag: "child", text: "小学生：牛肉补铁补锌，助生长" },
+      { tag: "adult", text: "中年：低脂高蛋白，控制份量" },
+    ]
+  },
+  { // 7
+    main: "蒸饺（猪肉白菜）+ 紫菜蛋汤",
+    tips: [
+      { tag: "all",   text: "全家：饺子少放盐，皮薄馅鲜" },
+      { tag: "baby",  text: "宝宝：饺子切小块，蘸淡酱油" },
+      { tag: "elder", text: "老人：蒸比煮更软，易消化" },
+    ]
+  },
+  { // 8
+    main: "红烧豆腐 + 软米饭 + 番茄炒蛋",
+    tips: [
+      { tag: "all",   text: "全家：番茄炒蛋补番茄红素与蛋白" },
+      { tag: "baby",  text: "宝宝：豆腐切碎，蛋炒软嫩不老" },
+      { tag: "elder", text: "老人：红烧汁少油少糖" },
+    ]
+  },
+  { // 9
+    main: "鲫鱼豆腐汤 + 米饭 + 木耳炒肉",
+    tips: [
+      { tag: "baby",  text: "宝宝：鱼汤过滤鱼刺，泡饭" },
+      { tag: "elder", text: "老人：鲫鱼汤补钙暖身" },
+      { tag: "adult", text: "中年：木耳降血脂，好食材" },
+    ]
+  },
+  { // 10
+    main: "蒸南瓜 + 小米粥 + 虾仁炒蛋",
+    tips: [
+      { tag: "all",   text: "全家：清淡养胃，适合冬日午餐" },
+      { tag: "baby",  text: "宝宝：南瓜泥拌小米粥，虾仁剁碎" },
+      { tag: "elder", text: "老人：小米粥暖胃，南瓜助消化" },
+    ]
+  },
+  { // 11
+    main: "白菜猪肉炖粉条 + 馒头",
+    tips: [
+      { tag: "all",   text: "全家：东北炖菜，暖和满足" },
+      { tag: "baby",  text: "宝宝：粉条剪短，猪肉切末" },
+      { tag: "elder", text: "老人：白菜易消化，汤暖胃" },
+      { tag: "child", text: "小学生：加少许老抽增色提味" },
+    ]
+  },
+  { // 12
+    main: "清蒸鸡腿 + 米饭 + 蒜蓉西兰花",
+    tips: [
+      { tag: "baby",  text: "宝宝：鸡腿去骨去皮，撕碎" },
+      { tag: "elder", text: "老人：清蒸少油，西兰花焯软" },
+      { tag: "child", text: "小学生：鸡腿补充优质蛋白质" },
+      { tag: "adult", text: "中年：健身好食，低脂高蛋白" },
+    ]
+  },
+  { // 13
+    main: "猪肝菠菜汤 + 米饭 + 拍黄瓜",
+    tips: [
+      { tag: "child", text: "小学生：猪肝补铁，预防贫血" },
+      { tag: "elder", text: "老人：菠菜煮烂，猪肝不过量" },
+      { tag: "baby",  text: "宝宝：猪肝泥少量，每周1次" },
+      { tag: "adult", text: "中年：补铁护眼，注意不多吃" },
+    ]
+  },
+  { // 14
+    main: "藕片排骨汤 + 米饭 + 炒青菜",
+    tips: [
+      { tag: "all",   text: "全家：莲藕排骨汤，冬日滋补经典" },
+      { tag: "baby",  text: "宝宝：藕片煮烂捣碎，排骨汤泡饭" },
+      { tag: "elder", text: "老人：莲藕健脾，排骨汤补钙" },
+    ]
+  },
+  { // 15
+    main: "土豆炖牛肉 + 花卷 + 凉拌豆腐",
+    tips: [
+      { tag: "all",   text: "全家：土豆炖牛肉家常经典，暖心" },
+      { tag: "baby",  text: "宝宝：土豆泥拌牛肉碎" },
+      { tag: "elder", text: "老人：花卷比米饭更易嚼" },
+    ]
+  },
+  { // 16
+    main: "三鲜豆腐煲 + 米饭 + 炒豆芽",
+    tips: [
+      { tag: "all",   text: "全家：虾仁+猪肉+香菇，鲜味十足" },
+      { tag: "baby",  text: "宝宝：豆腐嫩烂，虾仁切碎去壳" },
+      { tag: "elder", text: "老人：豆腐煲暖身，低盐少油" },
+    ]
+  },
+  { // 17
+    main: "鸭血粉丝汤 + 烧饼 + 芹菜炒肉",
+    tips: [
+      { tag: "child", text: "小学生：鸭血补铁，粉丝顺滑好吃" },
+      { tag: "adult", text: "中年：鸭血解毒清肠，营养丰富" },
+      { tag: "baby",  text: "宝宝：不给鸭血，改为软饭配芹菜末" },
+      { tag: "elder", text: "老人：粉丝剪短，汤不要太咸" },
+    ]
+  },
+  { // 18
+    main: "冬笋炒腊肉 + 米饭 + 番茄蛋汤",
+    tips: [
+      { tag: "baby",  text: "宝宝：腊肉盐重，换成普通猪肉炒笋" },
+      { tag: "elder", text: "老人：腊肉少量，笋切薄片易嚼" },
+      { tag: "child", text: "小学生：腊肉香气浓郁，饭量可增" },
+      { tag: "adult", text: "中年：少吃腊肉，控制盐摄入" },
+    ]
+  },
+  { // 19
+    main: "鸡蛋蒸肉饼 + 米饭 + 炒豌豆苗",
+    tips: [
+      { tag: "all",   text: "全家：蒸肉饼细嫩多汁，老少皆宜" },
+      { tag: "baby",  text: "宝宝：肉饼捣散，和米饭搅匀" },
+      { tag: "elder", text: "老人：软嫩好嚼，减少牙齿负担" },
+    ]
+  },
+  { // 20
+    main: "腊八粥（全家）+ 清炒莴笋",
+    tips: [
+      { tag: "all",   text: "全家：腊八粥养胃，多种杂粮营养丰富" },
+      { tag: "baby",  text: "宝宝：粥打细腻，不加糖" },
+      { tag: "elder", text: "老人：杂粮粥控血糖，加黑木耳" },
+      { tag: "adult", text: "中年：莴笋清热，粥控热量好选择" },
+    ]
+  },
+  { // 21
+    main: "红豆薏米饭 + 鲶鱼豆腐汤 + 炒芥蓝",
+    tips: [
+      { tag: "elder", text: "老人：薏米利湿，红豆补心" },
+      { tag: "child", text: "小学生：鱼汤鲜美，促进大脑发育" },
+      { tag: "baby",  text: "宝宝：鱼汤泡烂饭，芥蓝切碎" },
+      { tag: "adult", text: "中年：红豆薏米控浮肿，低卡" },
+    ]
+  },
+  { // 22
+    main: "白灼虾 + 米饭 + 丝瓜蛋汤",
+    tips: [
+      { tag: "all",   text: "全家：白灼最鲜，蘸自制姜醋汁" },
+      { tag: "baby",  text: "宝宝：虾仁去壳切碎，不蘸蘸汁" },
+      { tag: "elder", text: "老人：虾补钙，丝瓜清热通肠" },
+    ]
+  },
+  { // 23
+    main: "猪骨白萝卜汤 + 米饭 + 炒韭黄",
+    tips: [
+      { tag: "all",   text: "全家：萝卜猪骨汤，冬季暖胃佳品" },
+      { tag: "baby",  text: "宝宝：萝卜煮极烂，汤汁泡软饭" },
+      { tag: "elder", text: "老人：萝卜通气消食，汤清淡" },
+    ]
+  },
+  { // 24
+    main: "豉汁蒸排骨 + 米饭 + 炒白菜",
+    tips: [
+      { tag: "baby",  text: "宝宝：排骨拆肉剁碎，减少豉汁" },
+      { tag: "elder", text: "老人：排骨炖烂，豉汁减半" },
+      { tag: "child", text: "小学生：豉汁排骨香气足，下饭" },
+      { tag: "adult", text: "中年：控制油量，白菜清爽平衡" },
+    ]
+  },
+  { // 25
+    main: "鸡肉南瓜羹 + 全麦馒头 + 凉拌木耳",
+    tips: [
+      { tag: "all",   text: "全家：南瓜鸡肉羹浓稠营养，暖胃" },
+      { tag: "baby",  text: "宝宝：羹打细腻，不加盐" },
+      { tag: "elder", text: "老人：全麦馒头助消化控血糖" },
+      { tag: "adult", text: "中年：木耳降脂，全麦控热量" },
+    ]
+  },
+  { // 26
+    main: "清炖羊肉 + 米饭 + 炒菠菜粉丝",
+    tips: [
+      { tag: "all",   text: "全家：羊肉暖身驱寒，冬季应季食补" },
+      { tag: "baby",  text: "宝宝：羊肉汤少量，菠菜粉丝剪碎" },
+      { tag: "elder", text: "老人：羊肉汤补气血，少膻多姜" },
+      { tag: "adult", text: "中年：适量暖身，不过量防上火" },
+    ]
+  },
+  { // 27
+    main: "蒸红薯 + 小米南瓜粥 + 炒豆腐干",
+    tips: [
+      { tag: "all",   text: "全家：粗粮午餐，清肠养胃好搭配" },
+      { tag: "baby",  text: "宝宝：红薯泥拌粥，豆腐干切碎" },
+      { tag: "elder", text: "老人：红薯通便，粥暖脾胃" },
+    ]
+  },
+  { // 28
+    main: "鳕鱼蒸蛋 + 米饭 + 蒜蓉茼蒿",
+    tips: [
+      { tag: "baby",  text: "宝宝：鳕鱼蒸蛋嫩滑，补DHA" },
+      { tag: "elder", text: "老人：鳕鱼蒸蛋软嫩好消化" },
+      { tag: "child", text: "小学生：鳕鱼DHA助记忆，补脑好" },
+      { tag: "adult", text: "中年：低脂高蛋白，茼蒿降压" },
+    ]
+  },
+  { // 29
+    main: "肉末豆腐羹 + 米饭 + 炒芹菜",
+    tips: [
+      { tag: "all",   text: "全家：豆腐羹顺滑，肉末补充蛋白" },
+      { tag: "baby",  text: "宝宝：肉末豆腐羹直接拌饭" },
+      { tag: "elder", text: "老人：羹比炒菜更好消化" },
+      { tag: "adult", text: "中年：芹菜降压，低热量好选择" },
+    ]
+  },
+  { // 30
+    main: "红烧带鱼 + 米饭 + 土豆泥",
+    tips: [
+      { tag: "baby",  text: "宝宝：带鱼刺多，改清蒸少刺部位" },
+      { tag: "elder", text: "老人：带鱼补钙，土豆泥软烂" },
+      { tag: "child", text: "小学生：红烧带鱼下饭，补充DHA" },
+      { tag: "adult", text: "中年：土豆泥不加黄油，控热量" },
+    ]
+  },
+  { // 31
+    main: "年味团圆饭：红烧肉 + 清蒸鱼 + 炒年糕 + 米饭",
+    tips: [
+      { tag: "all",   text: "全家：月末团聚，丰盛午餐庆祝" },
+      { tag: "baby",  text: "宝宝：年糕切小块需看护，多吃清蒸鱼" },
+      { tag: "elder", text: "老人：红烧肉少量，年糕需软化" },
+      { tag: "child", text: "小学生：炒年糕加青菜，均衡营养" },
+      { tag: "adult", text: "中年：红烧肉控量，鱼类多食" },
+    ]
+  },
+];
+
+const WEEKDAYS = ["日","一","二","三","四","五","六"];
+
+function buildCalendar() {
+  const today = new Date();
+  const isJanuary = today.getMonth() === 0;
+  const todayDate = isJanuary ? today.getDate() : null;
+
+  const banner = document.getElementById("todayBanner");
+  if (isJanuary && todayDate) {
+    const d = MENU[todayDate - 1];
+    banner.innerHTML = `📅 今天 1月${todayDate}日 午餐推荐：<strong>${d.main}</strong>`;
+  } else {
+    banner.innerHTML = `📅 当前不是一月份，展示全月食谱供参考`;
+  }
+
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+
+  for (let day = 1; day <= 31; day++) {
+    const date = new Date(2026, 0, day);
+    const weekday = WEEKDAYS[date.getDay()];
+    const menu = MENU[day - 1];
+    const isToday = (day === todayDate);
+
+    const card = document.createElement("div");
+    card.className = "day-card" + (isToday ? " is-today" : "");
+    if (isToday) card.id = "today";
+
+    const tagMap = {
+      baby:  { label: "宝宝", cls: "tag-baby" },
+      child: { label: "学生", cls: "tag-child" },
+      elder: { label: "老人", cls: "tag-elder" },
+      adult: { label: "中年", cls: "tag-adult" },
+      all:   { label: "全家", cls: "tag-all" },
+    };
+
+    const tipsHtml = menu.tips.map(t => {
+      const info = tagMap[t.tag];
+      return `
+        <div class="meal-row">
+          <div class="meal-content">
+            <div class="meal-tags"><span class="tag ${info.cls}">${info.label}</span></div>
+            <div class="tip">${t.text}</div>
+          </div>
+        </div>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="day-header">
+        <div>
+          <div class="day-number">1月${day}日</div>
+          <div class="day-label">周${weekday}</div>
+        </div>
+        ${isToday ? '<span class="today-tag">今天</span>' : ''}
+      </div>
+      <div class="meal-body">
+        <div class="meal-row">
+          <div class="meal-icon">🍽️</div>
+          <div class="meal-content">
+            <div class="meal-title">${menu.main}</div>
+          </div>
+        </div>
+        ${tipsHtml}
+      </div>`;
+
+    cal.appendChild(card);
+  }
+
+  if (isToday && todayDate) {
+    setTimeout(() => {
+      const el = document.getElementById("today");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+  }
+}
+
+buildCalendar();
+</script>
+</body>
+</html>
